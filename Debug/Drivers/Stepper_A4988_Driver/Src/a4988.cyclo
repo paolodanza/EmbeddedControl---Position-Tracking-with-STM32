@@ -1,0 +1,14 @@
+../Drivers/Stepper_A4988_Driver/Src/a4988.c:17:9:Stepper_Init	3
+../Drivers/Stepper_A4988_Driver/Src/a4988.c:50:9:Stepper_PerformStepsN	3
+../Drivers/Stepper_A4988_Driver/Src/a4988.c:78:9:Stepper_PerformRevsN	2
+../Drivers/Stepper_A4988_Driver/Src/a4988.c:102:11:Stepper_GetDirection	2
+../Drivers/Stepper_A4988_Driver/Src/a4988.c:110:9:Stepper_SetDirection	2
+../Drivers/Stepper_A4988_Driver/Src/a4988.c:123:9:Stepper_MoveMM	4
+../Drivers/Stepper_A4988_Driver/Src/a4988.c:145:9:Stepper_StartMotor	3
+../Drivers/Stepper_A4988_Driver/Src/a4988.c:164:9:Stepper_StopMotor	3
+../Drivers/Stepper_A4988_Driver/Src/a4988.c:180:14:Stepper_GetStatus	2
+../Drivers/Stepper_A4988_Driver/Src/a4988.c:188:9:Stepper_SetStatus	2
+../Drivers/Stepper_A4988_Driver/Src/a4988.c:201:7:Stepper_GetPosition	2
+../Drivers/Stepper_A4988_Driver/Src/a4988.c:209:9:Stepper_SetPosition	2
+../Drivers/Stepper_A4988_Driver/Src/a4988.c:219:9:Stepper_UpdatePosition	3
+../Drivers/Stepper_A4988_Driver/Src/a4988.c:233:10:Stepper_GetMMfromCNT	2
