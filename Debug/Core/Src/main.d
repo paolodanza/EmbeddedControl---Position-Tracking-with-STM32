@@ -34,15 +34,18 @@ Core/Src/main.o: ../Core/Src/main.c ../Core/Inc/main.h \
  ../Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_uart.h \
  ../Core/Inc/adc.h ../Core/Inc/main.h ../Core/Inc/dma.h ../Core/Inc/i2c.h \
  ../Core/Inc/tim.h ../Core/Inc/usart.h ../Core/Inc/gpio.h \
- ../Core/Src/../../Drivers/lamik\ VL53L0X_API_VL53L0X/core/inc/vl53l0x_api.h \
- ../Core/Src/../../Drivers/lamik\ VL53L0X_API_VL53L0X/core/inc/vl53l0x_api_strings.h \
- ../Core/Src/../../Drivers/lamik\ VL53L0X_API_VL53L0X/core/inc/vl53l0x_def.h \
- ../Core/Src/../../Drivers/lamik\ VL53L0X_API_VL53L0X/core/inc/vl53l0x_device.h \
- ../Core/Src/../../Drivers/lamik\ VL53L0X_API_VL53L0X/core/inc/../../platform/inc/vl53l0x_types.h \
- ../Core/Src/../../Drivers/lamik\ VL53L0X_API_VL53L0X/core/inc/../../platform/inc/vl53l0x_platform.h \
- ../Core/Src/../../Drivers/lamik\ VL53L0X_API_VL53L0X/core/inc/../../platform/inc/../../core/inc/vl53l0x_def.h \
- ../Core/Src/../../Drivers/lamik\ VL53L0X_API_VL53L0X/core/inc/../../platform/inc/vl53l0x_platform_log.h \
  ../Core/Src/../../Drivers/Stepper_A4988_Driver/Inc/a4988.h \
+ ../Core/Src/../../Drivers/VL53L0X_Driver/core/inc/vl53l0x_api.h \
+ ../Core/Src/../../Drivers/VL53L0X_Driver/core/inc/../../../VL53L0X_Driver/core/inc/vl53l0x_api_strings.h \
+ ../Core/Src/../../Drivers/VL53L0X_Driver/core/inc/../../../VL53L0X_Driver/core/inc/../../../VL53L0X_Driver/core/inc/vl53l0x_def.h \
+ ../Core/Src/../../Drivers/VL53L0X_Driver/core/inc/../../../VL53L0X_Driver/core/inc/../../../VL53L0X_Driver/core/inc/../../../VL53L0X_Driver/core/inc/vl53l0x_device.h \
+ C:\Users\W\Desktop\STM32_workspace\EmbeddedControl_Project\Drivers\VL53L0X_Driver\platform\inc\vl53l0x_types.h \
+ ../Core/Src/../../Drivers/VL53L0X_Driver/core/inc/../../../VL53L0X_Driver/core/inc/../../../VL53L0X_Driver/core/inc/../../../VL53L0X_Driver/platform/inc/vl53l0x_types.h \
+ ../Core/Src/../../Drivers/VL53L0X_Driver/core/inc/../../../VL53L0X_Driver/core/inc/../../../VL53L0X_Driver/platform/inc/vl53l0x_platform.h \
+ ../Core/Src/../../Drivers/VL53L0X_Driver/core/inc/../../../VL53L0X_Driver/core/inc/../../../VL53L0X_Driver/platform/inc/../../../VL53L0X_Driver/core/inc/vl53l0x_def.h \
+ ../Core/Src/../../Drivers/VL53L0X_Driver/core/inc/../../../VL53L0X_Driver/core/inc/../../../VL53L0X_Driver/platform/inc/../../../VL53L0X_Driver/platform/inc/vl53l0x_platform_log.h \
+ ../Core/Src/../../Drivers/VL53L0X_Driver/core/inc/../../../VL53L0X_Driver/core/inc/vl53l0x_def.h \
+ ../Core/Src/../../Drivers/VL53L0X_Driver/core/inc/../../../VL53L0X_Driver/platform/inc/vl53l0x_platform.h \
  ../Core/Inc/pid.h
 ../Core/Inc/main.h:
 ../Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal.h:
@@ -85,13 +88,16 @@ Core/Src/main.o: ../Core/Src/main.c ../Core/Inc/main.h \
 ../Core/Inc/tim.h:
 ../Core/Inc/usart.h:
 ../Core/Inc/gpio.h:
-../Core/Src/../../Drivers/lamik\ VL53L0X_API_VL53L0X/core/inc/vl53l0x_api.h:
-../Core/Src/../../Drivers/lamik\ VL53L0X_API_VL53L0X/core/inc/vl53l0x_api_strings.h:
-../Core/Src/../../Drivers/lamik\ VL53L0X_API_VL53L0X/core/inc/vl53l0x_def.h:
-../Core/Src/../../Drivers/lamik\ VL53L0X_API_VL53L0X/core/inc/vl53l0x_device.h:
-../Core/Src/../../Drivers/lamik\ VL53L0X_API_VL53L0X/core/inc/../../platform/inc/vl53l0x_types.h:
-../Core/Src/../../Drivers/lamik\ VL53L0X_API_VL53L0X/core/inc/../../platform/inc/vl53l0x_platform.h:
-../Core/Src/../../Drivers/lamik\ VL53L0X_API_VL53L0X/core/inc/../../platform/inc/../../core/inc/vl53l0x_def.h:
-../Core/Src/../../Drivers/lamik\ VL53L0X_API_VL53L0X/core/inc/../../platform/inc/vl53l0x_platform_log.h:
 ../Core/Src/../../Drivers/Stepper_A4988_Driver/Inc/a4988.h:
+../Core/Src/../../Drivers/VL53L0X_Driver/core/inc/vl53l0x_api.h:
+../Core/Src/../../Drivers/VL53L0X_Driver/core/inc/../../../VL53L0X_Driver/core/inc/vl53l0x_api_strings.h:
+../Core/Src/../../Drivers/VL53L0X_Driver/core/inc/../../../VL53L0X_Driver/core/inc/../../../VL53L0X_Driver/core/inc/vl53l0x_def.h:
+../Core/Src/../../Drivers/VL53L0X_Driver/core/inc/../../../VL53L0X_Driver/core/inc/../../../VL53L0X_Driver/core/inc/../../../VL53L0X_Driver/core/inc/vl53l0x_device.h:
+C:\Users\W\Desktop\STM32_workspace\EmbeddedControl_Project\Drivers\VL53L0X_Driver\platform\inc\vl53l0x_types.h:
+../Core/Src/../../Drivers/VL53L0X_Driver/core/inc/../../../VL53L0X_Driver/core/inc/../../../VL53L0X_Driver/core/inc/../../../VL53L0X_Driver/platform/inc/vl53l0x_types.h:
+../Core/Src/../../Drivers/VL53L0X_Driver/core/inc/../../../VL53L0X_Driver/core/inc/../../../VL53L0X_Driver/platform/inc/vl53l0x_platform.h:
+../Core/Src/../../Drivers/VL53L0X_Driver/core/inc/../../../VL53L0X_Driver/core/inc/../../../VL53L0X_Driver/platform/inc/../../../VL53L0X_Driver/core/inc/vl53l0x_def.h:
+../Core/Src/../../Drivers/VL53L0X_Driver/core/inc/../../../VL53L0X_Driver/core/inc/../../../VL53L0X_Driver/platform/inc/../../../VL53L0X_Driver/platform/inc/vl53l0x_platform_log.h:
+../Core/Src/../../Drivers/VL53L0X_Driver/core/inc/../../../VL53L0X_Driver/core/inc/vl53l0x_def.h:
+../Core/Src/../../Drivers/VL53L0X_Driver/core/inc/../../../VL53L0X_Driver/platform/inc/vl53l0x_platform.h:
 ../Core/Inc/pid.h:

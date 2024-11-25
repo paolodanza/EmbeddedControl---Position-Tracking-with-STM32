@@ -9,8 +9,8 @@ RM := rm -rf
 
 # All of the sources participating in the build are defined here
 -include sources.mk
--include Drivers/lamik\ VL53L0X_API_VL53L0X/platform/src/subdir.mk
--include Drivers/lamik\ VL53L0X_API_VL53L0X/core/src/subdir.mk
+-include Drivers/VL53L0X_Driver/platform/src/subdir.mk
+-include Drivers/VL53L0X_Driver/core/src/subdir.mk
 -include Drivers/Stepper_A4988_Driver/Src/subdir.mk
 -include Drivers/STM32F4xx_HAL_Driver/Src/subdir.mk
 -include Core/Startup/subdir.mk

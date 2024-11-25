@@ -1,9 +1,3 @@
-/*
- * pid.h
- *
- *  Created on: Sep 17, 2024
- *      Author: W
- */
 
 #ifndef INC_PID_H_
 #define INC_PID_H_
@@ -12,31 +6,66 @@
 
 
 typedef struct{
-	uint32_t last_updated_ts; //ultima volta che ho fatto l'update
+	uint32_t last_ts; //last time the control action was computed
 	float set_point;
-	float integral_error;	// me lo devo per forza ricordare? Si perchè è una somma di errori
-	float last_error;		// questo mi serve per la parte derivativa
+	float integral_error;
+	float last_error;
 	float k_p;
 	float k_i;
 	float k_d;
 	float max_output;
 	float min_output;
-	//float neg_deadzone;	Queste togliamole perchè sono più complicate
-	//float pos_deadzone;
-	/* For debugging */
-	float p_term;
-	float i_term;
-	float d_term;
 
 }PID_t;
 
 extern PID_t PID_handler;
 
+/**
+ * @brief Sructure constructor, initialize PID handler provided
+ * as input in order to make it usable.
+ *
+ * @param 	*p       	  Pointer to PID handler
+ * @param 	k_p	  		  Constant kp to be set
+ * @param 	k_i	  		  Constant ki to be set
+ * @param 	k_d	  		  Constant kd to be set
+ * @param 	min_out	  	  Minimum output allowed
+ * @param 	max_out	  	  Maximum output allowed
+ * @return  void
+ */
 void pid_init(PID_t *p, float k_p, float k_i, float k_d, float min_out, float max_out);
+
+/**
+ * @brief Compute control action.
+ *
+ * @param 	*p       	  Pointer to PID handler
+ * @param 	est_output	  Estimation of current output
+ * @return  float     	  Control action
+ */
+float pid_compute_control_action(PID_t *p, float est_output);
+
+/**
+ * @brief Set PID setpoint.
+ *
+ * @param 	*p       	  Pointer to PID handler
+ * @param 	setpoint	  Setpoint to be set
+ * @return  void
+ */
 void pid_set_setpoint(PID_t *p, float setpoint);
+
+/**
+ * @brief Get current PID setpoint.
+ *
+ * @param   *p       	  Pointer to PID handler
+ * @return  float     	  PID's current setpoint
+ */
 float pid_get_setpoint(PID_t *p);
-float pid_compute_control_action(PID_t *p, float est_output, float *est_out_derivative);
+
+/**
+ * @brief Get current PID error.
+ *
+ * @param   *p       	  Pointer to PID handler
+ * @return  float     	  PID's current error
+ */
 float pid_get_error(PID_t *p);
-void pid_update_ts(PID_t *p);
 
 #endif /* INC_PID_H_ */

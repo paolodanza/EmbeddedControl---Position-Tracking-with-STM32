@@ -43,7 +43,7 @@
 
 /* Private variables ---------------------------------------------------------*/
 /* USER CODE BEGIN PV */
-uint8_t manual_motor_on = 0;
+
 /* USER CODE END PV */
 
 /* Private function prototypes -----------------------------------------------*/
@@ -61,15 +61,9 @@ extern DMA_HandleTypeDef hdma_adc1;
 extern TIM_HandleTypeDef htim3;
 extern TIM_HandleTypeDef htim5;
 extern TIM_HandleTypeDef htim6;
-extern TIM_HandleTypeDef htim7;
 /* USER CODE BEGIN EV */
 extern ADC_HandleTypeDef hadc1;
 extern uint16_t joystick_x;
-extern float meas;
-extern I2C_HandleTypeDef hi2c1;
-extern TIM_HandleTypeDef htim2;
-extern TIM_HandleTypeDef htim4;
-
 
 /* USER CODE END EV */
 
@@ -221,8 +215,24 @@ void TIM3_IRQHandler(void)
   /* USER CODE END TIM3_IRQn 0 */
   HAL_TIM_IRQHandler(&htim3);
   /* USER CODE BEGIN TIM3_IRQn 1 */
-  Stepper_StopMotor(&Stepper_handler_manual);	// stops the motor
+  Stepper_StopMotor(&Stepper_handler_manual);	// stops the manual motor
   /* USER CODE END TIM3_IRQn 1 */
+}
+
+/**
+  * @brief This function handles EXTI line[15:10] interrupts.
+  */
+void EXTI15_10_IRQHandler(void)
+{
+  /* USER CODE BEGIN EXTI15_10_IRQn 0 */
+	HAL_GPIO_TogglePin(EN_auto_GPIO_Port, EN_auto_Pin); // enable - disable automatic motor
+
+
+  /* USER CODE END EXTI15_10_IRQn 0 */
+  HAL_GPIO_EXTI_IRQHandler(B1_Pin);
+  /* USER CODE BEGIN EXTI15_10_IRQn 1 */
+
+  /* USER CODE END EXTI15_10_IRQn 1 */
 }
 
 /**
@@ -235,7 +245,7 @@ void TIM5_IRQHandler(void)
   /* USER CODE END TIM5_IRQn 0 */
   HAL_TIM_IRQHandler(&htim5);
   /* USER CODE BEGIN TIM5_IRQn 1 */
-  Stepper_StopMotor(&Stepper_handler_auto);		// stops the motor
+  Stepper_StopMotor(&Stepper_handler_auto);		// stops the automatic motor
   /* USER CODE END TIM5_IRQn 1 */
 }
 
@@ -245,65 +255,82 @@ void TIM5_IRQHandler(void)
 void TIM6_DAC_IRQHandler(void)
 {
   /* USER CODE BEGIN TIM6_DAC_IRQn 0 */
-	HAL_ADC_Start_DMA(&hadc1, (uint32_t *)&joystick_x, 1); // convert joystick position
 
-	if (joystick_x > 2048+200){
-		HAL_GPIO_WritePin(LD2_GPIO_Port, LD2_Pin, SET);
 
-		if (Stepper_GetStatus(&Stepper_handler_manual) == STEPPER_ON && Stepper_GetDirection(&Stepper_handler_manual) == STEPPER_CCW){
-			Stepper_UpdatePosition(&Stepper_handler_manual, Stepper_GetMMfromCNT(&Stepper_handler_manual));
-			Stepper_StopMotor(&Stepper_handler_manual);
-		}
-		if(Stepper_GetStatus(&Stepper_handler_manual) == STEPPER_OFF){
-			Stepper_StartMotor(&Stepper_handler_manual);
-		}
-		Stepper_SetDirection(&Stepper_handler_manual, STEPPER_CW);
+	static uint32_t cnt_value_dx = 0;
+	 static uint32_t cnt_value_sx = 0;
 
-	}else if (joystick_x < 2048-200){
-		HAL_GPIO_WritePin(LD2_GPIO_Port, LD2_Pin, SET);
+	 HAL_ADC_Start_DMA(&hadc1, (uint32_t *)&joystick_x, 1); // convert joystick position when DMA in normal mode
 
-		if (Stepper_GetStatus(&Stepper_handler_manual) == STEPPER_ON && Stepper_GetDirection(&Stepper_handler_manual) == STEPPER_CW){
-			Stepper_UpdatePosition(&Stepper_handler_manual, Stepper_GetMMfromCNT(&Stepper_handler_manual));
-			Stepper_StopMotor(&Stepper_handler_manual);
-		}
-		if(Stepper_GetStatus(&Stepper_handler_manual) == STEPPER_OFF){
-			Stepper_StartMotor(&Stepper_handler_manual);
-		}
-		Stepper_SetDirection(&Stepper_handler_manual, STEPPER_CCW);
+	 if (joystick_x > 2048+400){
+//	  HAL_GPIO_WritePin(LD2_GPIO_Port, LD2_Pin, SET);
 
-	}else{
-		HAL_GPIO_WritePin(LD2_GPIO_Port, LD2_Pin, RESET);
-		if(Stepper_GetStatus(&Stepper_handler_manual) == STEPPER_ON){
-			Stepper_StopMotor(&Stepper_handler_manual);
-			Stepper_UpdatePosition(&Stepper_handler_manual, Stepper_GetMMfromCNT(&Stepper_handler_manual));
-		}
-	}
+	  if(Stepper_GetStatus(&Stepper_handler_manual) == STEPPER_ON && Stepper_GetDirection(&Stepper_handler_manual) == STEPPER_CW){
+	   Stepper_UpdatePosition(&Stepper_handler_manual, Stepper_GetMMfromCNT(&Stepper_handler_manual, cnt_value_dx));
+	   cnt_value_dx = Stepper_handler_manual.StepCounter_tim.Instance->CNT;
+	  }
 
-//	VL53L1X_GetDistance(0X52, &meas);
-//	VL53L1X_ClearInterrupt(0X52);
+	  if (Stepper_GetStatus(&Stepper_handler_manual) == STEPPER_ON && Stepper_GetDirection(&Stepper_handler_manual) == STEPPER_CCW){
+	   //Viene aggiornata l'utlima posizione che ci è stat prima del cambiamento di direzione
+
+
+	   Stepper_StopMotor(&Stepper_handler_manual); // -> quando stoppo il motore come accade che il CNT del counter slave viene resettato?
+
+	   Stepper_UpdatePosition(&Stepper_handler_manual, Stepper_GetMMfromCNT(&Stepper_handler_manual, cnt_value_sx));
+	   cnt_value_sx = 0;
+	  }
+	  if(Stepper_GetStatus(&Stepper_handler_manual) == STEPPER_OFF){
+	   Stepper_StartMotor(&Stepper_handler_manual);
+	   cnt_value_dx = 0;
+	  }
+	  //Tale direzione viene cambiata alla fine poichè Stepper_UpdatePosition ha bisogno della vecchia direzione
+	  //per aggiornare la posizione
+	  Stepper_SetDirection(&Stepper_handler_manual, STEPPER_CW);
+
+	 }else if (joystick_x < 2048-400){
+//	  HAL_GPIO_WritePin(LD2_GPIO_Port, LD2_Pin, SET);
+
+	  if(Stepper_GetStatus(&Stepper_handler_manual) == STEPPER_ON && Stepper_GetDirection(&Stepper_handler_manual) == STEPPER_CCW){
+	   Stepper_UpdatePosition(&Stepper_handler_manual, Stepper_GetMMfromCNT(&Stepper_handler_manual, cnt_value_sx));
+	   cnt_value_sx = Stepper_handler_manual.StepCounter_tim.Instance->CNT;
+	  }
+
+	  if (Stepper_GetStatus(&Stepper_handler_manual) == STEPPER_ON && Stepper_GetDirection(&Stepper_handler_manual) == STEPPER_CW){
+	   Stepper_StopMotor(&Stepper_handler_manual);
+	   Stepper_UpdatePosition(&Stepper_handler_manual, Stepper_GetMMfromCNT(&Stepper_handler_manual, cnt_value_dx));
+	   cnt_value_dx = 0;
+
+
+	  }
+	  if(Stepper_GetStatus(&Stepper_handler_manual) == STEPPER_OFF){
+	   Stepper_StartMotor(&Stepper_handler_manual);
+	   cnt_value_sx = 0;
+
+	  }
+	  Stepper_SetDirection(&Stepper_handler_manual, STEPPER_CCW);
+
+	 }else{
+//	  HAL_GPIO_WritePin(LD2_GPIO_Port, LD2_Pin, RESET);
+	  //Portare la direzione in "nessuna direzione" equivale a un cambio di direzione per noi
+	  if(Stepper_GetStatus(&Stepper_handler_manual) == STEPPER_ON){
+		   Stepper_StopMotor(&Stepper_handler_manual);
+		   if(Stepper_GetDirection(&Stepper_handler_manual) == STEPPER_CW){
+			   Stepper_UpdatePosition(&Stepper_handler_manual, Stepper_GetMMfromCNT(&Stepper_handler_manual, cnt_value_dx)); //->questa funzione ha sempre bisogno di conoscere l'ultima direzione
+		   }else{
+			   Stepper_UpdatePosition(&Stepper_handler_manual, Stepper_GetMMfromCNT(&Stepper_handler_manual, cnt_value_sx)); //->questa funzione ha sempre bisogno di conoscere l'ultima direzione
+		   }
+		   cnt_value_dx = 0;
+		   cnt_value_sx = 0;
+	   //Il CNT della PWM viene resettato quando stoppo il motore o quando restarto la PWM?
+	  }
+	 }
+
 
   /* USER CODE END TIM6_DAC_IRQn 0 */
   HAL_TIM_IRQHandler(&htim6);
   /* USER CODE BEGIN TIM6_DAC_IRQn 1 */
 
   /* USER CODE END TIM6_DAC_IRQn 1 */
-}
-
-/**
-  * @brief This function handles TIM7 global interrupt.
-  */
-void TIM7_IRQHandler(void)
-{
-  /* USER CODE BEGIN TIM7_IRQn 0 */
-	static uint8_t buffer[4];
-//	HAL_I2C_Mem_Write(&hi2c1, 0x52, 0x010F, I2C_MEMADD_SIZE_16BIT, buffer , 4, 100);
-
-
-  /* USER CODE END TIM7_IRQn 0 */
-  HAL_TIM_IRQHandler(&htim7);
-  /* USER CODE BEGIN TIM7_IRQn 1 */
-
-  /* USER CODE END TIM7_IRQn 1 */
 }
 
 /**

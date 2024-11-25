@@ -1,0 +1,9 @@
+../Drivers/ToF_VL53L1X_Driver/Src/vl53l1_platform.c:45:8:VL53L1_WriteMulti	3
+../Drivers/ToF_VL53L1X_Driver/Src/vl53l1_platform.c:61:8:VL53L1_ReadMulti	3
+../Drivers/ToF_VL53L1X_Driver/Src/vl53l1_platform.c:77:8:VL53L1_WrByte	2
+../Drivers/ToF_VL53L1X_Driver/Src/vl53l1_platform.c:89:8:VL53L1_WrWord	2
+../Drivers/ToF_VL53L1X_Driver/Src/vl53l1_platform.c:101:8:VL53L1_WrDWord	2
+../Drivers/ToF_VL53L1X_Driver/Src/vl53l1_platform.c:113:8:VL53L1_RdByte	2
+../Drivers/ToF_VL53L1X_Driver/Src/vl53l1_platform.c:125:8:VL53L1_RdWord	2
+../Drivers/ToF_VL53L1X_Driver/Src/vl53l1_platform.c:137:8:VL53L1_RdDWord	2
+../Drivers/ToF_VL53L1X_Driver/Src/vl53l1_platform.c:149:8:VL53L1_WaitMs	1

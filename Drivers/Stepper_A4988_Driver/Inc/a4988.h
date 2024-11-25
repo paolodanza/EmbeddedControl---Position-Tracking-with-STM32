@@ -1,18 +1,14 @@
-/*
- * a4988.h
- *
- *  Created on: Sep 16, 2024
- *      Author: W
- */
-#include <stdio.h>
+//#include <stdio.h>
 #include "main.h"
 
 #ifndef STEPPER_A4988_DRIVER_INC_A4988_H_
 #define STEPPER_A4988_DRIVER_INC_A4988_H_
 
-#define MM_PER_STEP (float)0.17 // number of MM in one step (full step)
+#define MM_PER_STEP 0.206 // number of MM in one step (full step)
 #define STEPS_PER_REV 200 // number of steps in one revolution (full step)
-#define MM_PER_REV 34 // number of MM in one rev: MM_PER_STEP*STEPS_PER_REV (full step)
+#define MM_PER_REV 41.2 // number of MM in one rev: MM_PER_STEP*STEPS_PER_REV (full step)
+#define MAX_POSITION 200.0 // max position allowed
+#define MIN_POSITION 0.0	// max position allowed
 
 typedef enum{
 	STEPPER_CCW, // 0 --> counterclockwise rotation
@@ -20,8 +16,8 @@ typedef enum{
 }A4988_DIR;
 
 typedef enum{
-	STEPPER_OFF, // 0 --> Stepper motor off
-	STEPPER_ON	 // 1 --> Stepper motor on
+	STEPPER_OFF, // 0 --> Stepper motor not moving
+	STEPPER_ON	 // 1 --> Stepper motor moving
 }A4988_STATUS;
 
 typedef struct{
@@ -38,39 +34,151 @@ typedef struct{
 extern A4988_t Stepper_handler_manual;
 extern A4988_t Stepper_handler_auto;
 
-
+/**
+ * @brief Sructure constructor, initialize stepper handler provided
+ * as input in order to make it usable.
+ *
+ * @param   *Stepper       		  Pointer to Stepper motor handler
+ * @param   PWM_tim       		  PWM generator timer handler
+ * @param   StepCounter_tim       Stepper counter timer handler
+ * @param   Dir_Pin      		  GPIO Pin number of Direction pin
+ * @param   Dir_Port       		  GPIO Port Direction pin
+ * @return  0        Success
+ * @return  1    	 Error
+ */
 uint8_t Stepper_Init(A4988_t *Stepper, TIM_HandleTypeDef PWM_tim, TIM_HandleTypeDef StepCounter_tim, uint16_t Dir_Pin, GPIO_TypeDef *Dir_Port);
 
-uint8_t Stepper_PerformStepsN(A4988_t *Stepper, uint16_t Nsteps); // performs N steps
+/**
+ * @brief Performs a certain number of steps.
+ *
+ * @param   *Stepper       		  Pointer to Stepper motor handler
+ * @param   Nsteps       		  Number of steps to be performed
+ * @return  0        Success
+ * @return  1    	 Error
+ */
+uint8_t Stepper_PerformStepsN(A4988_t *Stepper, uint16_t Nsteps);
 
-uint8_t Stepper_PerformRevsN(A4988_t *Stepper, uint16_t Nrevs); // performs N revs
+/**
+ * @brief Performs a certain number of revolutions.
+ *
+ * @param   *Stepper       		  Pointer to Stepper motor handler
+ * @param   Nrevs       		  Number of revs to be performed
+ * @return  0        Success
+ * @return  1    	 Error
+ */
+uint8_t Stepper_PerformRevsN(A4988_t *Stepper, uint16_t Nrevs);
 
+/**
+ * @brief Get the motor's current direction.
+ *
+ * @param   *Stepper       		  Pointer to Stepper motor handler
+ * @return  STEPPER_CCW     Current direction is Counterclockwise
+ * @return  STEPPER_CW		Current direction is Clockwise
+ */
 A4988_DIR Stepper_GetDirection(A4988_t *Stepper);
 
+/**
+ * @brief Set the motor's direction.
+ *
+ * @param   *Stepper       		  Pointer to Stepper motor handler
+ * @param   direction      		  Rotation Direction to be set
+ * @return  0        Success
+ * @return  1    	 Error
+ */
 uint8_t Stepper_SetDirection(A4988_t *Stepper, A4988_DIR direction);
 
-uint8_t Stepper_MoveMM(A4988_t *Stepper, float NewPositionMM); // move towards NewPositionMM
+/**
+ * @brief Moves towars a new absolute position expressed in millimeters.
+ *
+ * @param   *Stepper       		  Pointer to Stepper motor handler
+ * @param   NewPositionMM 		  Absolute position (in mm) to be reached
+ * @return  0        Success
+ * @return  1    	 Error
+ */
+uint8_t Stepper_MoveMM(A4988_t *Stepper, float NewPositionMM);
 
-uint8_t Stepper_StartMotor(A4988_t *Stepper);	// starts manually the motor, without specifying number of steps
+/**
+ * @brief Starts manually the motor, without specifying number of steps.
+ *
+ * @note The motor is started "indefinitely", which means for 0xFFFF steps.
+ *
+ * @param   *Stepper       		  Pointer to Stepper motor handler
+ * @return  0        Success
+ * @return  1    	 Error
+ */
+uint8_t Stepper_StartMotor(A4988_t *Stepper);
 
-uint8_t Stepper_StopMotor(A4988_t *Stepper);	// stops the motor
+/**
+ * @brief Stops the motor.
+ *
+ * @param   *Stepper       		  Pointer to Stepper motor handler
+ * @return  0        Success
+ * @return  1    	 Error
+ */
+uint8_t Stepper_StopMotor(A4988_t *Stepper);
 
+/**
+ * @brief Get the motor's current state (OFF/ON).
+ *
+ * @param   *Stepper       		  Pointer to Stepper motor handler
+ * @return  STEPPER_OFF     Motor is not moving
+ * @return  STEPPER_ON		Motor is moving
+ */
 A4988_STATUS Stepper_GetStatus(A4988_t *Stepper);
 
+/**
+ * @brief Set the motor's state.
+ *
+ * @param   *Stepper       		  Pointer to Stepper motor handler
+ * @param 	status				  Status to be set
+ * @return  0        Success
+ * @return  1    	 Error
+ */
 uint8_t Stepper_SetStatus(A4988_t *Stepper, A4988_STATUS status);
 
+/**
+ * @brief Get the motor's current position in millimeters.
+ *
+ * @param   *Stepper       		  Pointer to Stepper motor handler
+ * @return  float 	currrent position in millimeters
+ */
 float Stepper_GetPosition(A4988_t *Stepper);
 
+/**
+ * @brief Set the motor's position.
+ *
+ * @note This function only modifies the struct, not the actual
+ * motor position.
+ *
+ * @param   *Stepper       		  Pointer to Stepper motor handler
+ * @param 	position			  Position (in mm) to be set
+ * @return  0        Success
+ * @return  1    	 Error
+ */
 uint8_t Stepper_SetPosition(A4988_t *Stepper, float position);
 
-uint8_t Stepper_UpdatePosition(A4988_t *Stepper, float displacementMM);	// increments/decrements Stepper->position of displacementMM
+/**
+ * @brief Update the motor's position with a displacement in millimeters.
+ *
+ * @note This function only modifies the struct, not the actual
+ * motor position.
+ *
+ * @param   *Stepper       		  Pointer to Stepper motor handler
+ * @param 	displacementMM		  Displacement (in mm) used for update
+ * @return  0        Success
+ * @return  1    	 Error
+ */
+uint8_t Stepper_UpdatePosition(A4988_t *Stepper, float displacementMM);
 
-uint16_t Stepper_GetMMfromCNT(A4988_t *Stepper);	// returns number of MM done since the start of the motor, by reading CNT register of stepper counter timer
-
-
-
-
-
+/**
+ * @brief Compute the difference between the number of steps done since the
+ * start of the motor and a certain number of steps, and converts it in millimeters.
+ *
+ * @param   *Stepper       		  Pointer to Stepper motor handler
+ * @param 	cnt					  Number of steps acting as reference
+ * @return  float 	 equivalent displacement in millimeters
+ */
+float Stepper_GetMMfromCNT(A4988_t *Stepper, uint32_t cnt);
 
 
 

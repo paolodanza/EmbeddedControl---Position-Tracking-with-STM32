@@ -28,10 +28,12 @@
 /* Private includes ----------------------------------------------------------*/
 /* USER CODE BEGIN Includes */
 
-#include "../../Drivers/lamik VL53L0X_API_VL53L0X/core/inc/vl53l0x_api.h"
 #include "../../Drivers/Stepper_A4988_Driver/Inc/a4988.h"
+#include "../../Drivers/VL53L0X_Driver/core/inc/vl53l0x_api.h"
 #include "pid.h"
 #include "math.h"
+
+
 /* USER CODE END Includes */
 
 /* Private typedef -----------------------------------------------------------*/
@@ -57,10 +59,11 @@ float manual_stepper_pos;
 float auto_stepper_pos;
 float control_action;
 
-VL53L0X_Dev_t dev;
-VL53L0X_DEV SensorDev = &dev;
 
-VL53L0X_RangingMeasurementData_t ranging_meas;
+uint16_t sensor_offset;
+uint16_t reading;
+uint8_t positive_reading_count;
+VL53L0X_Error error = VL53L0X_ERROR_NONE;
 
 
 
@@ -113,90 +116,42 @@ int main(void)
   MX_ADC1_Init();
   MX_TIM6_Init();
   MX_I2C1_Init();
-  MX_TIM7_Init();
   MX_TIM2_Init();
   MX_TIM3_Init();
   MX_TIM4_Init();
   MX_TIM5_Init();
   /* USER CODE BEGIN 2 */
 
-
+	// Initialize Motors
   	HAL_TIM_Base_Start_IT(&htim6);	// 50ms timer for adc
-  	HAL_TIM_Base_Start_IT(&htim7);	// 5s timer NOT USED
 
   	HAL_TIM_Base_Start_IT(&htim3);	// step counter for Manual Motor
  	HAL_TIM_Base_Start_IT(&htim5);	// step counter for Automatic Motor
 
- 	//motors
-
  	Stepper_Init(&Stepper_handler_manual,htim2,htim3,DIR_manual_Pin,DIR_manual_GPIO_Port); // init manual motor
   	Stepper_Init(&Stepper_handler_auto,htim4,htim5,DIR_auto_Pin,DIR_auto_GPIO_Port); // init automatic motor
-  	pid_init(&PID_handler, 1, 0, 0, -34, 34);
+
+  	HAL_GPIO_WritePin(EN_auto_GPIO_Port, EN_auto_Pin, RESET); // enables automatic motor (manual motor is always enabled)
+
+  	// Initialize ToF Sensor
+  	error |= VL53L0X_InitSensor(SensorDev);
+	do{
+		sensor_offset = 0;
+		for(uint8_t i=0;i<3;i++){
+			error |= VL53L0X_PerformSingleRangingMeasurement(SensorDev, &ranging_meas);
+			sensor_offset += ranging_meas.RangeMilliMeter;
+		  }
+		sensor_offset = sensor_offset/3; // set sensor offset. NOTE: automatic motor need to be at zero-position
+		if(!(sensor_offset>0 && sensor_offset<500)){
+			error = 1;
+		}else{
+			error = 0;
+		}
+	}while(error);
 
 
-  	//sensor
-
-  	SensorDev->I2cHandle = &hi2c1;  // Link to bus I2C1
-  	SensorDev->I2cDevAddr = 0x52;   // I2C standard address for VL53L0X (0x29<<1)
-  	SensorDev->Present = 0;
-  	SensorDev->Id = 0;
-
-  	// check if sensor communicates via I2C bus
-	for (uint8_t i = 1; i < 128; i++) {
-	    if (HAL_I2C_IsDeviceReady(&hi2c1, (uint16_t)(i << 1), 1, 10) == HAL_OK) {
-	        printf("Dispositivo trovato all'indirizzo 0x%X\n", i); // "if" condition should be verified at address 0x29
-	    }
-	}
-
-  	  VL53L0X_Error error = VL53L0X_ERROR_NONE;
-  	  uint32_t spads_count;
-	  uint8_t spads_type;
-
-	  uint8_t vhv;
-	  uint8_t phase;
-
-	  int32_t offset_um;
-
-	  VL53L0X_DeviceModes device_mode;
-
-
-  	  // Sensor initialization
-
-  	  error = VL53L0X_DataInit(SensorDev);
-
-  	  error = VL53L0X_StaticInit(SensorDev);
-
-  	  // no calibration needed
-
-  	  // loading default calibration
-  	  error |= VL53L0X_GetReferenceSpads(SensorDev,&spads_count,&spads_type);
-  	  error |= VL53L0X_SetReferenceSpads(SensorDev,spads_count,spads_type);
-
-  	  error |= VL53L0X_GetRefCalibration(SensorDev, &vhv, &phase);
-  	  error |= VL53L0X_SetRefCalibration(SensorDev, vhv, phase);
-
-  	  error |= VL53L0X_GetOffsetCalibrationDataMicroMeter(SensorDev, &offset_um);
-  	  error |= VL53L0X_SetOffsetCalibrationDataMicroMeter(SensorDev, offset_um);
-
-  	  error |= VL53L0X_GetDeviceMode(SensorDev,&device_mode);
-
-  	  // high accuracy settings
-  	  if (error == VL53L0X_ERROR_NONE) {
-  		  error = VL53L0X_SetLimitCheckValue(SensorDev,
-  				  VL53L0X_CHECKENABLE_SIGNAL_RATE_FINAL_RANGE,
-				  (FixPoint1616_t)(0.25*65536));
-  	  }
-  	  if (error == VL53L0X_ERROR_NONE) {
-  		  error = VL53L0X_SetLimitCheckValue(SensorDev,
-  				  VL53L0X_CHECKENABLE_SIGMA_FINAL_RANGE,
-				  (FixPoint1616_t)(18*65536));
-  	  }
-  	  if (error == VL53L0X_ERROR_NONE) {
-  		  error =
-  				  VL53L0X_SetMeasurementTimingBudgetMicroSeconds(SensorDev,
-  						  200000);
-  	  }
-
+  	// Initialize PID
+  	pid_init(&PID_handler, 1, 0, 0, -MM_PER_REV, MM_PER_REV);
 
   /* USER CODE END 2 */
 
@@ -204,20 +159,47 @@ int main(void)
   /* USER CODE BEGIN WHILE */
   while (1)
   {
-	  error |= VL53L0X_PerformSingleRangingMeasurement(SensorDev, &ranging_meas);
+	  // sensor reading
+	  reading = 0;
+	  positive_reading_count = 0;
+	  for(uint8_t i=0;i<3;i++){
+		  error |= VL53L0X_PerformSingleRangingMeasurement(SensorDev, &ranging_meas); // perform measurement in polling mode
 
+		  // turn on LED2 if sensor is working
+		  if(ranging_meas.RangeMilliMeter>0 && ranging_meas.RangeMilliMeter<500){
+			  HAL_GPIO_WritePin(LD2_GPIO_Port, LD2_Pin, SET);
+		  }else{
+			  HAL_GPIO_WritePin(LD2_GPIO_Port, LD2_Pin, RESET);
+		  }
+
+		  if(ranging_meas.RangeMilliMeter - sensor_offset >=0){
+			  reading += ranging_meas.RangeMilliMeter;
+			  positive_reading_count ++;
+			  }
+	  }
+	  if(positive_reading_count != 0){
+		  reading = reading/((uint16_t)positive_reading_count) - sensor_offset; // reading is obtained as mean of three sensor readings
+	  }
+	  else{
+		  reading = 0; // if no positive value, consider reading equal to 0
+	  }
+
+	  // sample motors position
 	  manual_stepper_pos = Stepper_handler_manual.position;
-	  if(fabsf(auto_stepper_pos - ranging_meas.RangeMilliMeter) > 4){
-		auto_stepper_pos = ranging_meas.RangeMilliMeter; // reading from the sensor
-		Stepper_handler_auto.position = auto_stepper_pos;
-  	}
-	  pid_set_setpoint(&PID_handler, manual_stepper_pos);
-	  control_action = pid_compute_control_action(&PID_handler, auto_stepper_pos, 0);
-	  control_action += auto_stepper_pos;
+	  if((reading >= MIN_POSITION) && (reading <= MAX_POSITION) ){ // check if reading is inside the allowed movement range
 
-	  Stepper_MoveMM(&Stepper_handler_auto, control_action);
+		  if(fabsf(auto_stepper_pos - (reading))>1){ // check if current reading deviates from past value of more than 1 mm: if so, update current position
+		  		auto_stepper_pos = reading;
+		  		Stepper_handler_auto.position = auto_stepper_pos;
+		    	}
 
-	  HAL_Delay(1000);
+		  // compute control action and actuate
+		  pid_set_setpoint(&PID_handler, manual_stepper_pos);
+	  	  control_action = pid_compute_control_action(&PID_handler, auto_stepper_pos);
+	  	  control_action += auto_stepper_pos; // Stepper_MoveMM() needs absolute position, not relative
+	  	  Stepper_MoveMM(&Stepper_handler_auto, control_action);
+	  }
+	  	  HAL_Delay(1000);
     /* USER CODE END WHILE */
 
     /* USER CODE BEGIN 3 */

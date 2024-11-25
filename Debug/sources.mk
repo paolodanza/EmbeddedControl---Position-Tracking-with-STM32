@@ -26,6 +26,6 @@ Core/Src \
 Core/Startup \
 Drivers/STM32F4xx_HAL_Driver/Src \
 Drivers/Stepper_A4988_Driver/Src \
-Drivers/lamik\ VL53L0X_API_VL53L0X/core/src \
-Drivers/lamik\ VL53L0X_API_VL53L0X/platform/src \
+Drivers/VL53L0X_Driver/core/src \
+Drivers/VL53L0X_Driver/platform/src \
 
