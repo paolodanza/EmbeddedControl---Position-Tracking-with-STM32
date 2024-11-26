@@ -271,10 +271,9 @@ void TIM6_DAC_IRQHandler(void)
 	  }
 
 	  if (Stepper_GetStatus(&Stepper_handler_manual) == STEPPER_ON && Stepper_GetDirection(&Stepper_handler_manual) == STEPPER_CCW){
-	   //Viene aggiornata l'utlima posizione che ci è stat prima del cambiamento di direzione
 
 
-	   Stepper_StopMotor(&Stepper_handler_manual); // -> quando stoppo il motore come accade che il CNT del counter slave viene resettato?
+	   Stepper_StopMotor(&Stepper_handler_manual); 
 
 	   Stepper_UpdatePosition(&Stepper_handler_manual, Stepper_GetMMfromCNT(&Stepper_handler_manual, cnt_value_sx));
 	   cnt_value_sx = 0;
@@ -283,8 +282,7 @@ void TIM6_DAC_IRQHandler(void)
 	   Stepper_StartMotor(&Stepper_handler_manual);
 	   cnt_value_dx = 0;
 	  }
-	  //Tale direzione viene cambiata alla fine poichè Stepper_UpdatePosition ha bisogno della vecchia direzione
-	  //per aggiornare la posizione
+	  
 	  Stepper_SetDirection(&Stepper_handler_manual, STEPPER_CW);
 
 	 }else if (joystick_x < 2048-400){
@@ -311,17 +309,17 @@ void TIM6_DAC_IRQHandler(void)
 
 	 }else{
 //	  HAL_GPIO_WritePin(LD2_GPIO_Port, LD2_Pin, RESET);
-	  //Portare la direzione in "nessuna direzione" equivale a un cambio di direzione per noi
+	  
 	  if(Stepper_GetStatus(&Stepper_handler_manual) == STEPPER_ON){
 		   Stepper_StopMotor(&Stepper_handler_manual);
 		   if(Stepper_GetDirection(&Stepper_handler_manual) == STEPPER_CW){
-			   Stepper_UpdatePosition(&Stepper_handler_manual, Stepper_GetMMfromCNT(&Stepper_handler_manual, cnt_value_dx)); //->questa funzione ha sempre bisogno di conoscere l'ultima direzione
+			   Stepper_UpdatePosition(&Stepper_handler_manual, Stepper_GetMMfromCNT(&Stepper_handler_manual, cnt_value_dx)); 
 		   }else{
-			   Stepper_UpdatePosition(&Stepper_handler_manual, Stepper_GetMMfromCNT(&Stepper_handler_manual, cnt_value_sx)); //->questa funzione ha sempre bisogno di conoscere l'ultima direzione
+			   Stepper_UpdatePosition(&Stepper_handler_manual, Stepper_GetMMfromCNT(&Stepper_handler_manual, cnt_value_sx)); 
 		   }
 		   cnt_value_dx = 0;
 		   cnt_value_sx = 0;
-	   //Il CNT della PWM viene resettato quando stoppo il motore o quando restarto la PWM?
+	   
 	  }
 	 }
 
